@@ -12,7 +12,7 @@ Welcome to the wiki for **QDER: Query-Specific Document and Entity Representatio
 
 ## Pipeline Overview
 
-QDER runs as a two-stage pipeline. **Stage 1** trains a MonoBERT entity ranker that identifies which entities are relevant to each query. **Stage 2** uses those entity rankings to filter document candidates and trains the QDER re-ranking model using both text and entity channels.
+QDER runs as a two-stage pipeline. **Stage 1** trains a MonoBERT-style entity ranker that identifies which entities are relevant to each query. **Stage 2** uses those entity rankings to filter document candidates and trains the QDER re-ranking model using both text and entity channels.
 
 ```
 Raw Data
