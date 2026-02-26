@@ -46,10 +46,10 @@ Raw Data
 
 | Page | Description |
 |------|-------------|
-| **[Data](Data)** | All downloads — dataset files, entity-linked corpora, entity resources, experimental results |
-| **[Entity Ranking Pipeline](Entity-Ranking-Pipeline)** | Data prep (Steps 1.1–1.3) + MonoBERT training and inference (Step 1.4) |
-| **[Document Ranking Pipeline](Document-Ranking-Pipeline)** | Data prep (Steps 2.1–2.2) + QDER training and inference (Step 2.3) |
-| **[Reproducing Paper Results](Reproducing-Paper-Results)** | Combining fold outputs, running `trec_eval`, expected numbers |
+| **[Data](https://github.com/shubham526/SIGIR2025-QDER/wiki/Data)** | All downloads — dataset files, entity-linked corpora, entity resources, experimental results |
+| **[Entity Ranking Pipeline](https://github.com/shubham526/SIGIR2025-QDER/wiki/Entity-Ranking-Pipeline)** | Data prep (Steps 1.1–1.3) + MonoBERT training and inference (Step 1.4) |
+| **[Document Ranking Pipeline](https://github.com/shubham526/SIGIR2025-QDER/wiki/Document-Ranking-Pipeline)** | Data prep (Steps 2.1–2.2) + QDER training and inference (Step 2.3) |
+| **[Reproducing Paper Results](https://github.com/shubham526/SIGIR2025-QDER/wiki/Reproducibilty)** | Combining fold outputs, running `trec_eval`, expected numbers |
 
 ---
 
