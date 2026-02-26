@@ -10,6 +10,8 @@ Welcome to the wiki for **QDER: Query-Specific Document and Entity Representatio
 
 ---
 
+> ⚠️ Note on Reproducibility: An earlier version of the code and data uploaded to this repository contained an error that affected reproducibility. This has since been identified and corrected. The current code and data on this repository are correct and should reproduce the results reported in the paper. We encourage users to use the current code and data and to open a GitHub issue if they encounter any difficulties reproducing the results.
+
 ## Pipeline Overview
 
 QDER runs as a two-stage pipeline. **Stage 1** trains a MonoBERT-style entity ranker that identifies which entities are relevant to each query. **Stage 2** uses those entity rankings to filter document candidates and trains the QDER re-ranking model using both text and entity channels.
