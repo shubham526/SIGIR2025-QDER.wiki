@@ -50,7 +50,7 @@ Before starting, ensure you have the following. See the [Data](Data) page for do
 
 Build query–document examples with pre-computed entity embeddings for the full dataset in a single pass — once for training data and once for test data. Both use the same `entity_run_master.txt`. The resulting master files are split into folds in Step 2.2.
 
-**Script**: `help/make_doc_ranking_data.py`
+**Script**: `make_doc_ranking_data.py`
 
 For each query, the script looks up the top-`k` entities from the master entity run and retrieves their Wikipedia2Vec embeddings, scaling each by the entity's ranking score. A document is included only if at least one of its entities is present among the query's top-`k` entities and has a retrievable embedding. For training data (`--train`), positive examples come from the qrels and negatives from the run file; you can use `--balance` to enforce 1:1 positive/negative balancing (**we did not in the paper**). For test data (no `--train`), all documents from the run file are used as candidates.
 
@@ -72,7 +72,7 @@ python make_doc_ranking_data.py \
 ### Create Master Test Data
 
 ```bash
-python scripts/data_preparation/make_doc_ranking_data.py \
+python make_doc_ranking_data.py \
     --queries data/robust04/queries.tsv \
     --docs data/robust04/corpus.jsonl \
     --qrels data/robust04/doc_qrels.txt \
@@ -126,6 +126,8 @@ Each line in the output JSONL is one query–document example:
 | `doc_score` | float | BM25 initial retrieval score |
 | `doc_ent_emb` | List[List[float]] | Document entity embeddings overlapping with top-k query entities, shape `[num_entities, 300]` |
 | `label` | int | `1` = relevant, `0` = non-relevant |
+
+> **Note on Documents with Zero Entity Overlap:** During data preparation, documents with no overlap with the top-K query entities are excluded from the JSONL training and test files. This is because the model requires at least one entity in the entity channel and does not support an empty entity input. However, this does not mean such documents are dropped from the final evaluation. The LTR model (rank-lips) operates over all 1,000 BM25 candidates — for documents with no entity features, those features are set to zero and the model falls back on the BM25 score. Every document in the candidate set is ranked and evaluated.
 
 
 ---
