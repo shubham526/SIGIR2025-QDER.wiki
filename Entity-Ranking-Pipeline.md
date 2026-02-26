@@ -1,6 +1,6 @@
 # Entity Ranking Pipeline
 
-This page covers the full Stage 1 pipeline: generating fold definitions, creating entity-level relevance judgments, building training data, and training the MonoBERT entity ranker. The entity run files produced at the end of this stage are **required input** for the [Document Ranking Pipeline](Document-Ranking-Pipeline).
+This page covers the full Stage 1 pipeline: generating fold definitions, creating entity-level relevance judgments, building training data, and training the MonoBERT entity ranker. The entity run files produced at the end of this stage are **required input** for the [Document Ranking Pipeline](https://github.com/shubham526/SIGIR2025-QDER/wiki/Document-Ranking-Pipeline).
 
 ---
 
@@ -505,4 +505,4 @@ Entity run files follow standard TREC format:
 
 ## Next Step
 
-Once `entity_run_master.txt` is created, proceed to the [Document Ranking Pipeline](Document-Ranking-Pipeline).
+Once `entity_run_master.txt` is created, proceed to the [Document Ranking Pipeline](https://github.com/shubham526/SIGIR2025-QDER/wiki/Document-Ranking-Pipeline).
