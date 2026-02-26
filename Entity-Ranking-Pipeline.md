@@ -109,6 +109,8 @@ python scripts/data_preparation/make_entity_ranking_qrels.py \
 301 Q0 Q5678 0
 ```
 
+> **Note on Discriminative Entity Filtering:** Entities that appear in both relevant and non-relevant documents for the same query are excluded entirely. This is an intentional design choice, not a shortcut — such entities (e.g., high-frequency entities like "USA") carry no discriminative signal for relevance and function as noise. Excluding them produces cleaner training labels for the entity ranker. This is distinct from filtering entities based on ranking score; it is a form of supervised feature selection applied at the data preparation stage.
+
 ---
 
 ## Step 1.2: Create Master Entity Ranking Data
