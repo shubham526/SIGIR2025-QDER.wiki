@@ -151,6 +151,8 @@ python make_entity_ranking_data.py \
 | `doc` | string | Entity description text |
 | `label` | int | `1` = relevant, `0` = non-relevant |
 
+> **Note on Data Leakage:** The master-then-split approach used here does not introduce meaningful data leakage. Entity ranking labels are generated per-query and independently — `make_entity_ranking_data.py` computes each query's positive/negative entity pairs solely from that query's own qrels, with no cross-query statistics involved. The balancing (`k = min(num_positive_entities, num_negative_entities`)) is also per-query. As a result, running the script on the full query set before splitting is functionally equivalent to running it separately on each fold's training queries. The same holds for `make_doc_ranking_data.py`. A split-first approach would be the more conservative methodology, but the master-then-split pipeline should produce identical (or near identical) results for this specific implementation.
+
 ---
 
 ## Step 1.3: Split Entity Data by Fold
