@@ -1,1 +1,102 @@
-Welcome to the SIGIR2025-QDER wiki!
+# QDER Wiki
+
+Welcome to the wiki for **QDER: Query-Specific Document and Entity Representations for Multi-Vector Document Re-Ranking** (SIGIR 2025).
+
+📄 [Paper](https://dl.acm.org/doi/10.1145/3726302.3730065) · 💻 [Repository](https://github.com/shubham526/SIGIR2025-QDER) · 📧 shubham.chatterjee@mst.edu
+
+[![CC BY-SA 4.0](https://img.shields.io/badge/Data%20License-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
+[![MIT](https://img.shields.io/badge/Code%20License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.9](https://img.shields.io/badge/python-3.9-blue.svg)](https://www.python.org/downloads/release/python-390/)
+
+---
+
+## Pipeline Overview
+
+QDER runs as a two-stage pipeline. **Stage 1** trains a MonoBERT entity ranker that identifies which entities are relevant to each query. **Stage 2** uses those entity rankings to filter document candidates and trains the QDER re-ranking model using both text and entity channels.
+
+```
+Raw Data
+   │
+   ├──► [Stage 1: Entity Ranking]
+   │         │
+   │    1.1  ├──► Generate entity QRELs from document QRELs
+   │    1.2  ├──► Build entity training data (query–entity pairs)
+   │    1.3  ├──► Split by fold
+   │    1.4  └──► Train MonoBERT entity ranker  ──► entity_run_fold{N}.txt
+   │                                                        │
+   └──► [Stage 2: Document Ranking]                         │
+              │                                             │
+         2.1  ├──► Build document training data  ◄──────────┘
+              │    (entity-filtered candidates + Wiki2Vec embeddings)
+         2.2  ├──► Split by fold
+         2.3  └──► Train QDER  ──► qder_run_fold{N}.txt
+                                           │
+                                    λ·BM25 + (1-λ)·QDER
+                                           │
+                                    Final ranked results
+```
+
+> **Dependency**: Stage 2 data preparation requires the entity run files from Stage 1. You must complete Stage 1 before starting Stage 2.
+
+---
+
+## Wiki Pages
+
+| Page | Description |
+|------|-------------|
+| **[Data](Data)** | All downloads — dataset files, entity-linked corpora, entity resources, experimental results |
+| **[Entity Ranking Pipeline](Entity-Ranking-Pipeline)** | Data prep (Steps 1.1–1.3) + MonoBERT training and inference (Step 1.4) |
+| **[Document Ranking Pipeline](Document-Ranking-Pipeline)** | Data prep (Steps 2.1–2.2) + QDER training and inference (Step 2.3) |
+| **[Reproducing Paper Results](Reproducing-Paper-Results)** | Combining fold outputs, running `trec_eval`, expected numbers |
+
+---
+
+## Environment Setup
+
+Tested with Python 3.9.21.
+
+```bash
+git clone https://github.com/shubham526/SIGIR2025-QDER.git
+cd SIGIR2025-QDER
+python -m venv qder_env
+source qder_env/bin/activate       # Windows: qder_env\Scripts\activate
+pip install -r requirements.txt
+```
+
+---
+
+## Hardware
+
+Experiments were run on a single NVIDIA A6000 Ada GPU (48GB). For reference:
+
+| Setup | Training Time (5-fold CV) |
+|-------|--------------------------|
+| A6000 / RTX 3090 (24GB+) | ~12 hours |
+| GTX 1080 Ti (11GB) | ~20 hours |
+| CPU only | Not recommended (~5–7 days) |
+
+If running on a smaller GPU, reduce `--batch-size` to 4 and `--max-len` to 256.
+
+---
+
+## Citation
+
+```bibtex
+@inproceedings{10.1145/3726302.3730065,
+  author    = {Chatterjee, Shubham and Dalton, Jeff},
+  title     = {QDER: Query-Specific Document and Entity Representations for Multi-Vector Document Re-Ranking},
+  year      = {2025},
+  publisher = {Association for Computing Machinery},
+  url       = {https://doi.org/10.1145/3726302.3730065},
+  doi       = {10.1145/3726302.3730065},
+  booktitle = {Proceedings of the 48th International ACM SIGIR Conference on Research and Development in Information Retrieval},
+  pages     = {2255–2265},
+  series    = {SIGIR '25}
+}
+```
+
+---
+
+## Acknowledgements
+
+This material is based upon work supported by the Engineering and Physical Sciences Research Council (EPSRC) grant EP/V025708/1. Any opinions, findings, and conclusions expressed are those of the authors and do not necessarily reflect the views of the EPSRC.
