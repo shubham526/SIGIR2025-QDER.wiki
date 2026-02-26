@@ -47,10 +47,10 @@ Before starting, ensure you have the following files. See the [Data](https://git
 
 Generate the 5-fold cross-validation splits from your queries file. This only needs to be run once per dataset.
 
-**Script**: `scripts/data_preparation/make_folds.py`
+**Script**: `make_folds.py`
 
 ```bash
-python scripts/data_preparation/make_folds.py \
+python make_folds.py \
   --queries data/robust04/queries.tsv \
   --k 5 \
   --save data/robust04/folds.json
@@ -84,12 +84,12 @@ python scripts/data_preparation/make_folds.py \
 
 Transfer document-level relevance judgments to entity-level judgments.
 
-**Script**: `scripts/data_preparation/make_entity_ranking_qrels.py`
+**Script**: `make_entity_ranking_qrels.py`
 
 An entity is labeled relevant (`1`) if it appears in relevant documents for a query, and non-relevant (`0`) if it appears only in non-relevant documents. Entities that appear in **both** relevant and non-relevant documents for the same query are **excluded entirely** — this ensures unambiguous training labels.
 
 ```bash
-python scripts/data_preparation/make_entity_ranking_qrels.py \
+python make_entity_ranking_qrels.py \
   --qrels data/robust04/doc_qrels.txt \
   --docs data/robust04/corpus.jsonl \
   --save data/robust04/entity_qrels.txt
@@ -117,12 +117,12 @@ python scripts/data_preparation/make_entity_ranking_qrels.py \
 
 Build query–entity–description triples for the full dataset in a single pass. This produces one master JSONL file covering all queries, which is then split into folds in Step 1.3.
 
-**Script**: `scripts/data_preparation/make_entity_ranking_data.py`
+**Script**: `make_entity_ranking_data.py`
 
 For each query, the script pairs the query text with each entity's DBpedia description and assigns the relevance label from Step 1.1. Balancing is applied automatically per query: `k = min(num_positive_entities, num_negative_entities)`, keeping the first `k` examples from each class. Entities with no description in `--desc` are silently skipped.
 
 ```bash
-python scripts/data_preparation/make_entity_ranking_data.py \
+python make_entity_ranking_data.py \
   --queries data/robust04/queries.tsv \
   --qrels data/robust04/entity_qrels.txt \
   --desc data/shared/entity_metadata.jsonl.gz \
@@ -157,7 +157,7 @@ python scripts/data_preparation/make_entity_ranking_data.py \
 
 Split the master entity ranking data into per-fold training, validation, and testing files. The same master JSONL from Step 1.2 is passed to `split_data_by_fold.py` three times — once for each split.
 
-**Script**: `scripts/data_preparation/split_data_by_fold.py`
+**Script**: `split_data_by_fold.py`
 
 Output files are named after the `--split` value inside each fold directory.
 
@@ -166,21 +166,21 @@ Output files are named after the `--split` value inside each fold directory.
 mkdir -p data/robust04/entity_folds/fold-{0,1,2,3,4}
 
 # Training split
-python scripts/data_preparation/split_data_by_fold.py \
+python split_data_by_fold.py \
   --folds data/robust04/folds.json \
   --data data/robust04/entity_ranking_data.jsonl \
   --save data/robust04/entity_folds \
   --split training
 
 # Validation split
-python scripts/data_preparation/split_data_by_fold.py \
+python split_data_by_fold.py \
   --folds data/robust04/folds.json \
   --data data/robust04/entity_ranking_data.jsonl \
   --save data/robust04/entity_folds \
   --split validation
 
 # Testing split
-python scripts/data_preparation/split_data_by_fold.py \
+python split_data_by_fold.py \
   --folds data/robust04/folds.json \
   --data data/robust04/entity_ranking_data.jsonl \
   --save data/robust04/entity_folds \
@@ -222,7 +222,7 @@ For each fold: the model trains on `training.jsonl`, uses `validation.jsonl` for
 
 Fine-tune MonoBERT for pointwise entity ranking using 5-fold cross-validation.
 
-**Script**: `scripts/entity_ranker/train.py`
+**Script**: `train.py`
 
 The `train.py` script supports two task modes via `--task`: `classification` (MonoBERT, pointwise) and `ranking` (DuoBERT, pairwise). **For entity ranking, always use `--task classification`.** The `ranking` task is intended for document re-ranking in Stage 2.
 
@@ -231,7 +231,7 @@ With `--task classification`, the model takes `[CLS] query [SEP] entity_descript
 ### Single Fold
 
 ```bash
-python scripts/entity_ranker/train.py \
+python train.py \
   --train data/robust04/entity_folds/fold-0/training.jsonl \
   --dev data/robust04/entity_folds/fold-0/validation.jsonl \
   --qrels data/robust04/entity_qrels.txt \
@@ -375,14 +375,14 @@ Encoder shorthand to HuggingFace model name:
 
 After training, run inference on each fold's **test set** (`testing.jsonl`) to produce entity run files. These run files are concatenated in Step 1.6 to form the master entity run used in Stage 2.
 
-**Script**: `scripts/entity_ranker/test.py`
+**Script**: `test.py`
 
 Use the same `--task`, `--query-enc`, and `--mode` as during training. MonoBERT and DuoBERT checkpoints are not interchangeable.
 
 ### Single Fold
 
 ```bash
-python scripts/entity_ranker/test.py \
+python test.py \
   --test data/robust04/entity_folds/fold-0/testing.jsonl \
   --checkpoint models/entity_ranker/robust04/fold-0/model.bin \
   --run runs/entity_ranker/robust04/entity_run_fold0.txt \
