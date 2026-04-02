@@ -48,7 +48,7 @@ Each file is a gzipped JSONL where each line contains:
 
 We also release two files, one containing the metadata we used for training the entity ranking models and another containing the wikipedia2vec entity embeddings for the entities. 
 
-- `entity_metadata.jsonl.gz`
+- [`entity_metadata.jsonl.gz`](https://drive.google.com/file/d/1vcm9Z7XKdwKvH87KrLSmE6KHfHTnPyJl/view?usp=sharing)
 
 A compressed JSONL file containing metadata for all entities in the dataset. Each line is a JSON object with the following fields:
 
@@ -63,7 +63,7 @@ A compressed JSONL file containing metadata for all entities in the dataset. Eac
 {"id": "290", "title": "A", "contents": "A (named , plural \"As\" ...) is the first letter ..."}
 ```
 
-- `mmead_entities.wikipedia2vec.jsonl.gz`
+- [`mmead_entities.wikipedia2vec.jsonl.gz`](https://drive.google.com/file/d/1-24NFmSmv80pmPJ7FhfUcxzhZUVreInx/view?usp=sharing)
 
 A compressed JSONL file containing [Wikipedia2Vec](https://wikipedia2vec.github.io/wikipedia2vec/) entity embeddings for all entities in the [MMEAD](https://dl.acm.org/doi/10.1145/3539618.3591887) dataset. Each line is a JSON object with the following fields:
 
