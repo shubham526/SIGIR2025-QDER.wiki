@@ -25,7 +25,7 @@ corpus.jsonl + queries.tsv + doc_qrels.txt + doc_run.txt + wikipedia2vec embeddi
           │                        │
     Step 2.5 ──► rank-lips LTR  ◄──┘  (+ bm25_rm3.txt as second feature)
           │
-          └──► train-run-test.run  (final paper run)
+          └──► LTR-run-test.run  (final paper run)
 ```
 
 ---
@@ -463,7 +463,7 @@ Run files follow standard TREC format:
 
 ## Step 2.5: Produce Final Rankings with LTR (rank-lips)
 
-The final ranked document run is not produced by directly concatenating the five QDER fold outputs. Instead, it is produced using **learning-to-rank (LTR)** with [`rank-lips`](https://www.cs.unh.edu/~dietz/rank-lips/), which learns a Coordinate Ascent model that combines the QDER run and the BM25+RM3 run as features, optimising for MAP. The key output — `train-run-test.run` — is the cross-validated prediction with no leakage of test data into training, and is the run reported in the paper.
+The final ranked document run is not produced by directly concatenating the five QDER fold outputs. Instead, it is produced using **learning-to-rank (LTR)** with [`rank-lips`](https://www.cs.unh.edu/~dietz/rank-lips/), which learns a Coordinate Ascent model that combines the QDER run and the BM25+RM3 run as features, optimising for MAP. The key output — `LTR-run-test.run` — is the cross-validated prediction with no leakage of test data into training, and is the run reported in the paper.
 
 ### Installation
 
@@ -557,13 +557,13 @@ qder_reproduction/ltr_exp1/runs/
 
 | File | Description |
 |------|-------------|
-| `train-run-test.run` | **Cross-validated prediction — use this as the final run for the paper** |
-| `train-model-fold-{k}-best.json` | Trained model for fold `k` (best of `--restarts` restarts) |
-| `train-run-fold-{k}-best.run` | Fold `k` model's prediction on its own training data |
-| `train-model-train.json` | Model trained on all data (for use with `rank-lips predict`) |
-| `train-run-train.run` | Overall train model's prediction on training data |
+| `LTR-run-test.run` | **Cross-validated prediction — use this as the final run for the paper** |
+| `LTR-model-fold-{k}-best.json` | Trained model for fold `k` (best of `--restarts` restarts) |
+| `LTR-run-fold-{k}-best.run` | Fold `k` model's prediction on its own training data |
+| `LTR-model-train.json` | Model trained on all data (for use with `rank-lips predict`) |
+| `LTR-run-train.run` | Overall train model's prediction on training data |
 
-The file to report in your paper is **`train-run-test.run`**. This is the cross-validated run where each query's ranking was produced by a model that never trained on that query's labels.
+The file to report in your paper is **`LTR-run-test.run`**. This is the cross-validated run where each query's ranking was produced by a model that never trained on that query's labels.
 
 ---
 
@@ -572,7 +572,7 @@ Evaluate using `trec_eval` against the graded qrels:
 ```bash
 trec_eval -c -m map -m ndcg_cut.20 -m P.20 \
     data/robust04/docs.graded.qrels \
-    qder_reproduction/ltr_exp1/train-run-test.run
+    qder_reproduction/ltr_exp1/LTR-run-test.run
 ```
 
 ---
@@ -597,4 +597,4 @@ trec_eval -c -m map -m ndcg_cut.20 -m P.20 \
 
 ## Next Step
 
-Once `train-run-test.run` is produced, proceed to [Reproducing Paper Results](Reproducing-Paper-Results) to verify your numbers against those reported in the paper.
+Once `LTR-run-test.run` is produced, proceed to [Reproducing Paper Results](Reproducing-Paper-Results) to verify your numbers against those reported in the paper.
