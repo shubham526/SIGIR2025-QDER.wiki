@@ -10,8 +10,7 @@ Welcome to the wiki for **QDER: Query-Specific Document and Entity Representatio
 
 ---
 
-> ⚠️ Note on Reproducibility: An earlier version of the code and data uploaded to this repository contained an error that affected reproducibility. This has since been identified and corrected. The current code and data on this repository are correct and should reproduce the results reported in the paper. We encourage users to use the current code and data and to open a GitHub issue if they encounter any difficulties reproducing the results.
-
+> ⚠️ Note on Reproducibility: The code published between 29 Jul 2025 (`ab2cd49`, tagged `v1.0-incorrect-code`) and 26 Feb 2026 contained an error that prevented reproduction of the published results: entity rankings were produced by aggregating candidate-document retrieval scores rather than by the trained BERT entity ranker described in the paper (§3.2.1). It was corrected in `fa14174` and `5f1239b` on 26 Feb 2026. Both trees remain available for comparison. If you cloned before 26 Feb 2026, please pull `main` or use release `v2.0-paper-results`. See [Reproducing Paper Results](https://github.com/shubham526/SIGIR2025-QDER/wiki/Reproducibilty).
 ## Pipeline Overview
 
 QDER runs as a two-stage pipeline. **Stage 1** trains a MonoBERT-style entity ranker that identifies which entities are relevant to each query. **Stage 2** uses those entity rankings to filter document candidates and trains the QDER re-ranking model using both text and entity channels.
