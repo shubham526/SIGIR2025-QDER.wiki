@@ -84,7 +84,11 @@ A compressed JSONL file containing [Wikipedia2Vec](https://wikipedia2vec.github.
 We release the run files and LTR models for TREC Robust 2004 corresponding to
 the results reported in the paper.
 
-- [**Robust04 final runs (Tables 1 and 4)**](https://drive.google.com/file/d/1Kv8u_h8mppgEUk5Sjo8N5iUmiqvP_vpk/view?usp=sharing) — `qder_robust04_runs.tar.gz`
+- [**Robust04 final runs (Tables 1 and 4)**](https://drive.google.com/file/d/1Kv8u_h8mppgEUk5Sjo8N5iUmiqvP_vpk/view?usp=sharing)
+  
+  `qder_robust04_runs.tar.gz` (20 MB)
+
+  `sha256:276f8dc0bab2088c6a7fc29382857acc92ea6fea117332e1e5a850a15da8f986`
 
   Contains, for both title and description queries: the final LTR fusion run
   reported in Table 1 (250 topics × 1000 documents), the QDER-stage run before
@@ -93,6 +97,18 @@ the results reported in the paper.
   file to the corresponding table and lists its `trec_eval -c` scores. The
   published numbers can be verified with `trec_eval` alone, without re-running
   the pipeline.
+- [**Robust04 entity-stage artifacts (shared: DREQ and QDER)**](https://drive.google.com/file/d/11zbskrce1Comdb6-olst26KjEj7RhbB3/view?usp=sharing) —
+  
+  `robust04_entity_stage_data.tar.gz` (209 MB)
+  
+  `sha256: 0f139e5cf087f0f57c55e80e35f2b184a860ddf9af147f63f189e1583415b12a`
+
+  Entity-level relevance judgments, entity-ranker training data, per-fold
+  entity runs, fold splits, and the BM25+RM3 candidate rankings for title
+  and description queries. Both DREQ and QDER share this first stage; the
+  papers differ only in the document-ranking stage that follows. The
+  included `README.txt` documents the derivation rule, its consequences,
+  and how to verify each file.
 - [Interaction Ablation Study Results](https://drive.google.com/file/d/15OMNMcsZ8CuG5LOX02NOuS5llGpdkG1J/view?usp=sharing)
 - [Architecture Ablation Study Results](https://drive.google.com/file/d/1xh6CRcXOtaXJxyawEIMzAQ0BF2c0lyfP/view?usp=sharing)
 
