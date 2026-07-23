@@ -86,7 +86,7 @@ Transfer document-level relevance judgments to entity-level judgments.
 
 **Script**: `make_entity_ranking_qrels.py`
 
-An entity is labeled relevant (`1`) if it appears in relevant documents for a query, and non-relevant (`0`) if it appears only in non-relevant documents. Entities that appear in **both** relevant and non-relevant documents for the same query are **excluded entirely** — this ensures unambiguous training labels.
+An entity is labeled relevant (`1`) if it appears only in relevant documents for a query, and non-relevant (`0`) if it appears only in non-relevant documents. Entities that appear in **both** relevant and non-relevant documents for the same query are **excluded entirely** — this ensures unambiguous training labels.
 
 ```bash
 python make_entity_ranking_qrels.py \
@@ -109,7 +109,8 @@ python make_entity_ranking_qrels.py \
 301 Q0 Q5678 0
 ```
 
-> **Note on Discriminative Entity Filtering:** Entities that appear in both relevant and non-relevant documents for the same query are excluded entirely. This is an intentional design choice, not a shortcut — such entities (e.g., high-frequency entities like "USA") carry no discriminative signal for relevance and function as noise. Excluding them produces cleaner training labels for the entity ranker. This is distinct from filtering entities based on ranking score; it is a form of supervised feature selection applied at the data preparation stage.
+> **Note on Discriminative Entity Filtering:** Entities that appear in both relevant and non-relevant documents for the same query are excluded entirely. This follows standard practice in entity-oriented ranking and produces unambiguous training labels.
+The criterion has a known limitation that users should be aware of. Exclusive presence in relevant documents is a proxy for rarity, not for discriminative utility. In follow-up analysis of this pipeline on Robust04, the majority of entities discarded by this rule are in fact discriminative — they occur more often in relevant than non-relevant documents, just not exclusively so. The rule therefore removes genuinely useful signal alongside the generic entities it is intended to filter, and the entities it retains are rare enough that the top-K selection reaches only a small fraction of relevant documents. We report this in detail in forthcoming work.
 
 ---
 
@@ -151,7 +152,7 @@ python make_entity_ranking_data.py \
 | `doc` | string | Entity description text |
 | `label` | int | `1` = relevant, `0` = non-relevant |
 
-> **Note on Data Leakage:** The master-then-split approach used here does not introduce meaningful data leakage. Entity ranking labels are generated per-query and independently — `make_entity_ranking_data.py` computes each query's positive/negative entity pairs solely from that query's own qrels, with no cross-query statistics involved. The balancing (`k = min(num_positive_entities, num_negative_entities`)) is also per-query. As a result, running the script on the full query set before splitting is functionally equivalent to running it separately on each fold's training queries. The same holds for `make_doc_ranking_data.py`. A split-first approach would be the more conservative methodology, but the master-then-split pipeline should produce identical (or near identical) results for this specific implementation.
+> **Note on Data Leakage:** The master-then-split approach used here does not introduce meaningful data leakage. Entity ranking labels are generated per-query and independently — `make_entity_ranking_data.py` computes each query's positive/negative entity pairs solely from that query's own qrels, with no cross-query statistics involved. The balancing (`k = min(num_positive_entities, num_negative_entities`)) is also per-query. As a result, running the script on the full query set before splitting is functionally equivalent to running it separately on each fold's training queries. The same holds for `make_doc_ranking_data.py`. A split-first approach would be the more conservative methodology, but the master-then-split pipeline should produce identical (or near identical) results for this specific implementation. This addresses leakage across folds. A separate and more fundamental issue remains: entity labels are derived from document relevance judgments, including for test queries, and those same judgments are used to evaluate the final document ranking. Entity supervision is therefore not independent of the evaluation signal. This is inherent to deriving entity labels from document qrels — standard collections provide no entity-level annotations — and is not specific to this implementation. Users should account for it when interpreting entity-ranker effectiveness and downstream gains.
 
 ---
 
