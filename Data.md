@@ -81,7 +81,7 @@ A compressed JSONL file containing [Wikipedia2Vec](https://wikipedia2vec.github.
 
 ### Experimental Data
 
-Finally, we also release all runs and model checkpoints for the TREC Robust 2004 dataset corresponding to the results reported in the paper. 
+Finally, we release the runs and model checkpoints for the TREC Robust 2004 dataset corresponding to the results reported in the paper. The **Final LTR Run** below is the ranking evaluated in Table 1 of the paper: it contains all 1,000 BM25 candidates for each of the 250 topics and reproduces the published numbers under `trec_eval -c`.
 
 - [Interaction Ablation Study Results](https://drive.google.com/file/d/15OMNMcsZ8CuG5LOX02NOuS5llGpdkG1J/view?usp=sharing)
 - [Architecture Ablation Study Results](https://drive.google.com/file/d/1xh6CRcXOtaXJxyawEIMzAQ0BF2c0lyfP/view?usp=sharing)
