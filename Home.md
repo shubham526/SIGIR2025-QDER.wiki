@@ -10,7 +10,16 @@ Welcome to the wiki for **QDER: Query-Specific Document and Entity Representatio
 
 ---
 
-> ⚠️ Note on Reproducibility: The code published between 29 Jul 2025 (`ab2cd49`, tagged `v1.0-incorrect-code`) and 26 Feb 2026 contained an error that prevented reproduction of the published results: entity rankings were produced by aggregating candidate-document retrieval scores rather than by the trained BERT entity ranker described in the paper (§3.2.1). It was corrected in `fa14174` and `5f1239b` on 26 Feb 2026. Both trees remain available for comparison. If you cloned before 26 Feb 2026, please pull `main` or use release `v2.0-paper-results`. See [Reproducing Paper Results](https://github.com/shubham526/SIGIR2025-QDER/wiki/Reproducibilty).
+> ### ⚠️ Before using these results
+>
+> **Code.** The version published between 29 Jul 2025 (`ab2cd49`, tagged `v1.0-incorrect-code`) and 26 Feb 2026 contained two errors that prevented reproduction of the published results: entity rankings were produced by aggregating candidate-document retrieval scores rather than by the trained BERT entity ranker described in the paper (§3.2.1), and subtraction was enabled by default in the model class where the paper configuration (§5.2) uses `add, multiply` only. Both were corrected in `fa14174` and `5f1239b` on 26 Feb 2026, and both trees remain available for comparison. **If you cloned before 26 Feb 2026, pull `main` or use release `v2.0-paper-results`.** See [Reproducing Paper Results](https://github.com/shubham526/SIGIR2025-QDER/wiki/Reproducibilty).
+>
+> **Published figures.** Separately from the code, a number of individual cells in the published tables do not match the runs that produced them, and the reported rows on TREC News 2021 and TREC Core 2018 were computed over a smaller candidate pool than the baselines they are compared against. All are listed with corrected values on the [Errata](https://github.com/shubham526/SIGIR2025-QDER/wiki/Errata) page. Run files for every published row are on the [Data](https://github.com/shubham526/SIGIR2025-QDER/wiki/Data) page, each with a script that checks them against the paper.
+>
+> **Entity supervision.** Entity relevance judgments are derived from the document relevance judgments, by a rule both papers state. What follows from that rule — for what the reported margins measure, and for anyone building on this pipeline — is set out in [Errata §1](https://github.com/shubham526/SIGIR2025-QDER/wiki/Errata) and is worth reading first.
+
+---
+
 ## Pipeline Overview
 
 QDER runs as a two-stage pipeline. **Stage 1** trains a MonoBERT-style entity ranker that identifies which entities are relevant to each query. **Stage 2** uses those entity rankings to filter document candidates and trains the QDER re-ranking model using both text and entity channels.
@@ -39,6 +48,15 @@ Raw Data
 
 > **Dependency**: Stage 2 data preparation requires the entity run files from Stage 1. You must complete Stage 1 before starting Stage 2.
 
+> **Note on step 1.1 and its consequences.** The entity judgments that train the
+> Stage 1 ranker are derived from the document judgments: an entity is labelled
+> relevant if it occurs only in relevant documents. The candidate filter in step
+> 2.1 is therefore correlated with document relevance, and the strength of that
+> correlation varies by collection — on TREC Robust 2004 the filtered pool is
+> about twice as dense in relevant documents as the unfiltered one, while on
+> CODEC it is barely denser. The measurements are in
+> [Errata §1](https://github.com/shubham526/SIGIR2025-QDER/wiki/Errata).
+
 ---
 
 ## Wiki Pages
@@ -48,7 +66,8 @@ Raw Data
 | **[Data](https://github.com/shubham526/SIGIR2025-QDER/wiki/Data)** | All downloads — dataset files, entity-linked corpora, entity resources, experimental results |
 | **[Entity Ranking Pipeline](https://github.com/shubham526/SIGIR2025-QDER/wiki/Entity-Ranking-Pipeline)** | Data prep (Steps 1.1–1.3) + MonoBERT training and inference (Step 1.4) |
 | **[Document Ranking Pipeline](https://github.com/shubham526/SIGIR2025-QDER/wiki/Document-Ranking-Pipeline)** | Data prep (Steps 2.1–2.2) + QDER training and inference (Step 2.3) |
-| **[Reproducing Paper Results](https://github.com/shubham526/SIGIR2025-QDER/wiki/Reproducibilty)** | Combining fold outputs, running `trec_eval`, expected numbers |
+| **[Reproducing Paper Results](https://github.com/shubham526/SIGIR2025-QDER/wiki/Reproducibilty)** | Combining fold outputs, running `trec_eval`, expected numbers, evaluation flags |
+| **[Errata](https://github.com/shubham526/SIGIR2025-QDER/wiki/Errata)** | Corrections to the published tables, and what the entity supervision implies for how the results should be read |
 
 ---
 
@@ -77,6 +96,11 @@ Experiments were run on a single NVIDIA A6000 Ada GPU (48GB). For reference:
 | CPU only | Not recommended (~5–7 days) |
 
 If running on a smaller GPU, reduce `--batch-size` to 4 and `--max-len` to 256.
+
+**If you only want to check the published numbers**, none of this is needed.
+The [Data](https://github.com/shubham526/SIGIR2025-QDER/wiki/Data) page has the
+run files behind every published row, with a `verify.sh` that scores them
+against the paper using `trec_eval` alone.
 
 ---
 
