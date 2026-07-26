@@ -81,36 +81,95 @@ A compressed JSONL file containing [Wikipedia2Vec](https://wikipedia2vec.github.
 
 ### Experimental Data
 
-We release the run files and LTR models for TREC Robust 2004 corresponding to
-the results reported in the paper.
+One archive per collection. Each contains the run files behind every row of
+both papers' tables for that collection, the shared entity-ranking stage, the
+per-fold configurations, and a `verify.sh` that recomputes every published
+figure with `trec_eval` alone — no GPU, no model, no Python.
 
-- [**Robust04 final runs (Tables 1 and 4)**](https://drive.google.com/file/d/1Kv8u_h8mppgEUk5Sjo8N5iUmiqvP_vpk/view?usp=sharing)
-  
-  `qder_robust04_runs.tar.gz` (20 MB)
+| Artifact | Size | Download | SHA-256 | Checksum file                                                                                |
+|---|---|----------|---|----------------------------------------------------------------------------------------------|
+| `robust04.tar.gz` | 321 MB | [link](https://drive.google.com/file/d/1mhM0R3G37pLtPhozlpuTM8U7fhf2wwVs/view?usp=sharing) | `47310e9597b2bb94458654cae26c9c424d1aec76162d85239cf1d80fb5971114` | [`.sha256`](https://drive.google.com/file/d/1bTZzH0cWksIois_iGa2rFrVz1j5a_ozE/view?usp=sharing)                                                                                |
+| `codec.tar.gz` | 24 MB | [link](https://drive.google.com/file/d/16t74OvukCKsj-J_g1d6uZsc7PJyCPEos/view?usp=sharing) | `c17d7f66cea1cf8371a0d76b6cd2e5b02cb45f8fea1036612d8efdbcaa20189d` | [`.sha256`](https://drive.google.com/file/d/1-SwtRFdvS3zii-nR2mEO906NYwwNBoAc/view?usp=sharing) |
+| `news2021.tar.gz` | 32 MB | [link](https://drive.google.com/file/d/1xJ9_C2aFwUZxxb5hcP89xjsugnIi_wQd/view?usp=sharing) | `6d97442615845fdbcbe17c8fff5d7544ea8f8240f37beddc263aeeb7fa01896c` | [`.sha256`](https://drive.google.com/file/d/1MDi2Egyqpzhb9r3RkW04EWox3UMvwHax/view?usp=sharing)                                                                                |
+| `core2018.tar.gz` | 29 MB | [link](https://drive.google.com/file/d/1XBgiFBlzKumiQBf_PeYMEf980ajZbE3K/view?usp=sharing) | `52716fb5fab5d11641773b001fc70d0d3516d5a2df8acce3d3c599853babddfb` | [`.sha256`](https://drive.google.com/file/d/1BFF7d82tKoS7l10llEVN2x1jLt6J7gMI/view?usp=sharing)                                                                                |
 
-  `sha256:276f8dc0bab2088c6a7fc29382857acc92ea6fea117332e1e5a850a15da8f986`
+Uncompressed: 1.1 GB (Robust04, 201 files), 62 MB (CODEC, 49), 74 MB (News
+2021, 49), 74 MB (Core 2018, 48).
 
-  Contains, for both title and description queries: the final LTR fusion run
-  reported in Table 1 (250 topics × 1000 documents), the QDER-stage run before
-  fusion reported in Table 4, the two rank-lips input features, and the five
-  per-fold Coordinate Ascent models. A `README.txt` inside the archive maps each
-  file to the corresponding table and lists its `trec_eval -c` scores. The
-  published numbers can be verified with `trec_eval` alone, without re-running
-  the pipeline.
-- [**Robust04 entity-stage artifacts (shared: DREQ and QDER)**](https://drive.google.com/file/d/11zbskrce1Comdb6-olst26KjEj7RhbB3/view?usp=sharing) —
-  
-  `robust04_entity_stage_data.tar.gz` (209 MB)
-  
-  `sha256: 0f139e5cf087f0f57c55e80e35f2b184a860ddf9af147f63f189e1583415b12a`
+Every archive has the same layout:
 
-  Entity-level relevance judgments, entity-ranker training data, per-fold
-  entity runs, fold splits, and the BM25+RM3 candidate rankings for title
-  and description queries. Both DREQ and QDER share this first stage; the
-  papers differ only in the document-ranking stage that follows. The
-  included `README.txt` documents the derivation rule, its consequences,
-  and how to verify each file.
-- [Interaction Ablation Study Results](https://drive.google.com/file/d/15OMNMcsZ8CuG5LOX02NOuS5llGpdkG1J/view?usp=sharing)
-- [Architecture Ablation Study Results](https://drive.google.com/file/d/1xh6CRcXOtaXJxyawEIMzAQ0BF2c0lyfP/view?usp=sharing)
+```
+<collection>/
+├── README.txt          what reproduces, what does not, and why
+├── verify.sh           recomputes every published figure
+├── baselines/          one run per row of both papers' tables
+├── entity_stage/       the first stage, shared by DREQ and QDER
+├── dreq/               DREQ's document-ranking runs and per-fold configs
+├── qder/               QDER's runs, LTR fusion models and features
+├── folds/folds.json    the 5-fold cross-validation splits
+└── SHA256SUMS
+```
+
+To check an archive and reproduce the tables:
+
+```bash
+sha256sum -c robust04.tar.gz.sha256
+tar xzf robust04.tar.gz && cd robust04
+sha256sum -c SHA256SUMS --quiet
+./verify.sh /path/to/docs.graded.qrels /path/to/title.BM25_RM3_TUNED.run
+```
+
+`verify.sh` prints each measured value beside the value printed in the paper,
+marks any disagreement, and separately reports differences that are only a
+matter of how a number was rendered. The qrels, queries and BM25+RM3
+candidate rankings are not duplicated inside the archives — they are the
+per-collection entries listed above on this page.
+
+#### What is in each archive
+
+| | Robust04 | CODEC | News 2021 | Core 2018 |
+|---|:-:|:-:|:-:|:-:|
+| DREQ document runs | ✓ (title, desc) | ✓ | ✓ | ✓ |
+| QDER document runs | ✓ (title, desc) | ✓ | ✓ | ✓ |
+| QDER ablations (Tables 4, 5) | ✓ | — | — | — |
+| Entity stage | ✓ | ✓ | ✓ | ✓ |
+| Baseline runs | 17 title, 15 desc | 11 | 10 | 10 |
+| Filtered vs. unfiltered re-execution | ✓ | — | — | — |
+| Corrected ME-BERT / Poly-encoder runs | ✓ | — | — | — |
+| Scoring flag | `-c` | `-Jc` | `-c` | `-c` |
+
+CODEC is scored with `trec_eval -Jc` throughout, in both papers and for every
+system. The other three use `-c`. The flag is applied uniformly within each
+collection, so no comparison inside a table is affected by it, but it must be
+used to reproduce the figures.
+
+#### Known discrepancies
+
+Every archive's `README.txt` lists the cells where a released run does not
+reproduce the value printed against it, with the corrected figure. These are
+transcription and bookkeeping errors in the printed tables; the runs are
+unchanged and are the artifacts that were used. A consolidated list is on the
+[Errata](#) page. TREC Core 2018 has none.
+
+#### Superseded archives
+
+The two archives below are the earlier Robust04 release. Their contents are
+unchanged and their hashes remain valid, but `robust04.tar.gz` above
+reorganises the same files into the layout used for all four collections and
+adds the DREQ runs, the baselines and the verification script. Use the new
+archive unless you specifically need to check a published hash.
+
+| Artifact | Size | Download | SHA-256 |
+|---|---|---|---|
+| `qder_robust04_runs.tar.gz` | 20 MB | [link](https://drive.google.com/file/d/1Kv8u_h8mppgEUk5Sjo8N5iUmiqvP_vpk/view?usp=sharing) | `276f8dc0bab2088c6a7fc29382857acc92ea6fea117332e1e5a850a15da8f986` |
+| `robust04_entity_stage_data.tar.gz` | 209 MB | [link](https://drive.google.com/file/d/11zbskrce1Comdb6-olst26KjEj7RhbB3/view?usp=sharing) | `0f139e5cf087f0f57c55e80e35f2b184a860ddf9af147f63f189e1583415b12a` |
+| Interaction ablation results | — | [link](https://drive.google.com/file/d/15OMNMcsZ8CuG5LOX02NOuS5llGpdkG1J/view?usp=sharing) | — |
+| Architecture ablation results | — | [link](https://drive.google.com/file/d/1xh6CRcXOtaXJxyawEIMzAQ0BF2c0lyfP/view?usp=sharing) | — |
+
+The interaction and architecture ablation runs are now in
+`robust04.tar.gz` under `qder/ablations/`. The Table 5 "Relevance Signal
+Integration: None" run there is rebuilt from all five folds; the earlier
+release contained a concatenation missing one fold.
 
 ---
 
