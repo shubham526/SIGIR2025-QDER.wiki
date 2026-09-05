@@ -20,9 +20,11 @@ individual numbers, none of which changes a conclusion.
 
 A note on scoring, since it is needed to reproduce anything here: CODEC is
 scored with `trec_eval -Jc` throughout, in both papers and for every system.
-Robust04, TREC News 2021 and TREC Core 2018 use `-c`. The flag is applied
-uniformly within each collection, so no comparison inside a table is affected
-by it.
+Robust04, TREC News 2021, TREC Core 2018 and TREC CAR use `-c`. The flag is
+applied uniformly within each collection, so no comparison inside a table is
+affected by it.
+
+TREC CAR is reported by QDER only; DREQ does not include it.
 
 ---
 
@@ -82,12 +84,19 @@ baseline, over the judged documents both cover:
 | TREC Core 2018 | 87.9% | 94.9% | 87.5% | 1.08 |
 | TREC News 2021 | 92.1% | 99.8% | 91.7% | 1.09 |
 | CODEC | 97.1% | 99.2% | 97.0% | 1.02 |
+| TREC CAR | — | — | — | *not measurable* |
 
 The rule is identical everywhere. What differs is how much room it has to
 discriminate, which tracks the density of relevance-exclusive entities among
 the candidates: 1.8% on Robust04, 7.4% on Core 2018, 11.9% on News 2021,
 16.0% on CODEC. **Robust04 is the only collection where the restriction is
 quantitatively consequential.**
+
+TREC CAR cannot be measured this way. These figures need the full derived
+judgment set as their denominator, and for that collection only the balanced
+1:1 set was retained. That is a gap in what was kept, not a property of the
+collection, and it should not be read as a claim that the filter behaves
+differently there.
 
 **Effect on the reported figures.** Under `trec_eval -c` a restricted run is
 charged for the relevant documents it does not rank, which partly offsets the
@@ -116,12 +125,17 @@ treatment is in Chatterjee, *Entities as Retrieval Signals*
 
 ---
 
-## 2. Candidate pool of the reported QDER rows
+## 2. Rows computed over a smaller candidate set
 
-On **TREC News 2021** and **TREC Core 2018**, the QDER row of SIGIR Table 2
-was computed over the first-stage candidate pool rather than the full
-BM25+RM3 ranking that the baselines in that table cover. Runs over the full
-pool are included in the artifact packages.
+Every figure in this section reproduces from the run that produced it. What is
+disclosed here is that some rows rank fewer candidates than the rows they are
+compared against, which is not visible in the tables.
+
+### The QDER row, on TREC News 2021 and TREC Core 2018
+
+The QDER row of SIGIR Table 2 was computed over the first-stage candidate pool
+rather than the full BM25+RM3 ranking that the baselines in that table cover.
+Runs over the full pool are included in the artifact packages.
 
 | Collection | Reported (first-stage pool) | Full pool |
 |---|---|---|
@@ -131,8 +145,39 @@ pool are included in the artifact packages.
 MAP / nDCG@20 / P@20 / MRR. The ranking of systems is unchanged: the
 strongest baseline is ERNIE at 0.4808 on News and DeBERTa at 0.3461 on Core.
 
-On Robust04 and CODEC the fused runs are already at full depth and are
-unaffected.
+On Robust04, CODEC and TREC CAR the fused runs are already at full depth and
+are unaffected.
+
+### The RankT5 row, on TREC CAR
+
+RankT5's TREC CAR row was computed over the entity-filtered pool rather than
+the full BM25 candidate ranking the other baselines in that column cover:
+**116 of 117 topics at a mean depth of 70.4 against their 1000.** The run
+covers exactly the same candidate pairs as the QDER stage, with different
+scores, which is how this was identified; `verify.sh` checks that
+correspondence.
+
+The consequence is worth stating because it is not visible in the table.
+Under `trec_eval -c` a shallow run is charged for the relevant documents it
+does not rank, which shows up in MAP; nDCG@20 reads only the top twenty and is
+barely affected. So RankT5's nDCG@20 of 0.5128 is the second-highest in the
+column while its MAP of 0.2225 is mid-table, and the depth is why.
+
+A smaller instance of the same thing on CODEC: the RankT5 run covers 40,759
+query-document pairs where the other baselines cover 41,985. It reproduces its
+published figures in both papers.
+
+### EDRM on TREC CAR
+
+The EDRM run covers 111 of 117 topics at a mean depth of 755.8. The six absent
+topics score zero under `trec_eval -c`, which is part of why the row reads
+0.0176 / 0.0182 / 0.0184 / 0.0634.
+
+### Why these runs are released unchanged
+
+Re-running a baseline over the full pool would produce a different experiment
+sitting beside a published number. The runs are the record of what was
+computed; the disclosure is the correction.
 
 ---
 
@@ -212,8 +257,21 @@ ranking — all reproduce exactly.
 **Table 2 — TREC Core 2018 and TREC News 2021**
 
 No errors were found in either column beyond the candidate-pool difference
-described in §2. Every cell of the Core 2018 column reproduces exactly; it is
-the only collection in this release with no corrections against either paper.
+described in §2.
+
+**TREC CAR**
+
+No errors were found. Every published cell reproduces exactly, including the
+two rows whose candidate sets differ (§2).
+
+One thing worth recording because it looks like an error and is not: BERT and
+RoBERTa print the same MAP, 0.2919. They are different runs — they differ at
+nDCG@20 (0.4863 against 0.4872), P@20 (0.4120 against 0.4115) and MRR (0.8117
+against 0.8119) — and the agreement at four decimals on one metric is a
+coincidence.
+
+**Collections with no corrections.** TREC Core 2018 and TREC CAR are the two
+where every published cell reproduces against every paper that reports them.
 
 ---
 
@@ -295,6 +353,7 @@ rather than withheld.
 | QDER | 3 | CODEC | ColBERT v2 | 0.3745 / 0.4460 / 0.4560 / 0.7921 |
 | QDER | 4 | Robust04 | All-Interactions | 0.5091 / 0.7176 / 0.6807 / 0.9598 |
 | DREQ | 2 | TREC Core 2018 | EDRM | 0.09 / 0.10 / 0.13 |
+| QDER | 3 | TREC CAR | ColBERT v2 | 0.2745 / 0.4538 / 0.3859 / 0.7962 |
 
 
 ---
@@ -302,9 +361,9 @@ rather than withheld.
 ## What is affected
 
 Nothing in sections 2 through 6 changes a conclusion in either paper. The
-corrections are transcription and bookkeeping; the pool difference in §2
-leaves the ranking of systems unchanged; the two rows revised in §4 stay far
-below every other baseline under either implementation.
+corrections are transcription and bookkeeping; the candidate-set differences
+in §2 leave the ranking of systems unchanged; the two rows revised in §4 stay
+far below every other baseline under either implementation.
 
 Section 1 is different in kind, and it reaches the central claim of both
 papers. The architectures do convert entity relevance evidence into document
